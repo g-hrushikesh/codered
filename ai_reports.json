@@ -1,0 +1,3827 @@
+[
+ {
+  "test": "database-2",
+  "report": {
+   "category": "database",
+   "summary": "70% of requests failed because the payment service encountered database file open errors, causing order requests to fail.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "The payment service (version 2.0.1) failed to open its database file ('OperationalError: unable to open database file') on both card and upi requests, causing the order service to fail with 'order failed: payment service returned an error'. Note that some payment requests on version 2.0.1 still succeeded.",
+   "evidence": [
+    "Metrics show 30 total requests with an error_rate of 0.7 (21 errors in payment, 21 errors in order, 0 errors in inventory).",
+    "Payment logs show ERROR 'OperationalError: unable to open database file' for both method=card and method=upi on version 2.0.1.",
+    "Order logs for matching trace_ids show ERROR 'order failed: payment service returned an error'.",
+    "Payment INFO logs show 5 successful requests ('payment ok method=card') on version 2.0.1.",
+    "CPU usage is low (cpu_ms_per_request: 0.5, median_latency_ms: 0.3).",
+    "Deployment record shows payment version 2.0.1 was deployed just before this traffic, though some 2.0.1 requests succeeded."
+   ],
+   "impact": "21 out of 30 requests (70% error rate) failed across the payment and order services; inventory service was unaffected (0 errors).",
+   "actions": [
+    "Check the database file path, existence, and filesystem permissions on the payment service instances.",
+    "Verify whether the payment 2.0.1 deployment altered database configuration or volume mounts, and consider rolling back if the issue persists."
+   ],
+   "confidence": 0.95
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.7,
+    "median_latency_ms": 0.3,
+    "cpu_ms_per_request": 0.5,
+    "errors_by_service": {
+     "order": 21,
+     "inventory": 0,
+     "payment": 21
+    }
+   },
+   "logs": [
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "9c201b48",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "9c201b48",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "0f6bb52f",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "0f6bb52f",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "409f82ba",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "409f82ba",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "ad0ef86c",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "ad0ef86c",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "fe8e1173",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "fe8e1173",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "06d10d7d",
+     "version": "2.0.1",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d7c328f5",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d7c328f5",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b1160eac",
+     "version": "2.0.1",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "e73d9fea",
+     "version": "2.0.1",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "391ded78",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "391ded78",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f7b3b67c",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f7b3b67c",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "6eabe0dc",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "6eabe0dc",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "2e9cf404",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "2e9cf404",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "17c6aaca",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "17c6aaca",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d1729f04",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d1729f04",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d8902760",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d8902760",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d18128e6",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d18128e6",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b0bfce6d",
+     "version": "2.0.1",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "0b5358c5",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "0b5358c5",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "24881729",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "24881729",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "2621cc57",
+     "version": "2.0.1",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "44b217d2",
+     "version": "2.0.1",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "cd799bd1",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "cd799bd1",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "703a085c",
+     "version": "2.0.1",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "c1111f31",
+     "version": "2.0.1",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "98aecae7",
+     "version": "2.0.1",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d281ab37",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d281ab37",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "7f8491e8",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "7f8491e8",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "5838390f",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "5838390f",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d38b939f",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d38b939f",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    }
+   ],
+   "deployments": [
+    {
+     "service": "payment",
+     "version": "2.0.1",
+     "when": "just before this traffic"
+    }
+   ]
+  }
+ },
+ {
+  "test": "database-3",
+  "report": {
+   "category": "database",
+   "summary": "The payment service intermittently failed to open its database file, causing 4 out of 30 requests to fail in both payment and order services.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "The payment service encountered 'OperationalError: unable to open database file' on multiple requests, leading to payment failures that propagated to the order service.",
+   "evidence": [
+    "Metrics show 30 total requests with an error_rate of 0.133 (4 errors in payment, 4 errors in order, 0 in inventory).",
+    "Payment logs show 4 ERROR entries with 'OperationalError: unable to open database file' for trace_ids 82ec528a, 9a1d76d8, 22bdc823, and 3ab00fb7.",
+    "Order logs show 4 corresponding ERROR entries with 'order failed: payment service returned an error' for the same trace_ids.",
+    "No recent deployments were recorded (deployments: [])."
+   ],
+   "impact": "13.3% of requests (4 of 30) failed across the payment and order services.",
+   "actions": [
+    "Inspect the payment service database file path, file permissions, and storage/mount availability.",
+    "Investigate why the database file is intermittently inaccessible (as other requests succeeded around the same time)."
+   ],
+   "confidence": "high"
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.133,
+    "median_latency_ms": 6.2,
+    "cpu_ms_per_request": 4.2,
+    "errors_by_service": {
+     "order": 4,
+     "inventory": 0,
+     "payment": 4
+    }
+   },
+   "logs": [
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "bb8bceee",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "bb8bceee",
+     "version": "2.0.0",
+     "msg": "slow request 49 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "1838013f",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "549961b3",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "28942782",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "82ec528a",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "82ec528a",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "bde534fc",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "4467f7b1",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "03672c3f",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "f29661f8",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "d68ea025",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "8aef8b81",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "9a1d76d8",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "9a1d76d8",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "5b78486a",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "5305820c",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "f79180a4",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "38ed6a96",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "624d16fe",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "9dd3bce6",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "6b214341",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b352561e",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "43177c2a",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "03413a23",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "bc81c07b",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "c07c3189",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "62f0f40b",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "e9c502cd",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "224ca97f",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "22bdc823",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "22bdc823",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "887773ee",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "3ab00fb7",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "3ab00fb7",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    }
+   ],
+   "deployments": []
+  }
+ },
+ {
+  "test": "database-4",
+  "report": {
+   "category": "database",
+   "summary": "High error rate (93.3%) caused by the payment service failing to open its database file, leading to order service failures.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "The payment service is encountering OperationalError: unable to open database file on most requests (28 of 30), causing the order service to fail when calling payment.",
+   "evidence": [
+    "Metrics show 30 requests with an error_rate of 0.933 and 28 errors in both payment and order services (0 in inventory).",
+    "Payment service logs (version 2.0.1) repeatedly report: 'OperationalError: unable to open database file' for both card and upi methods.",
+    "Order service logs report: 'order failed: payment service returned an error' for the matching trace IDs.",
+    "Two INFO logs on payment version 2.0.1 ('payment ok method=upi' and 'payment ok method=card') succeeded, and payment 2.0.1 was deployed just before this traffic."
+   ],
+   "impact": "28 out of 30 requests failed (93.3% error rate) across both payment and order services.",
+   "actions": [
+    "Check the database file path, permissions, disk space, and mount availability on the payment service instances.",
+    "Verify whether the recent payment service deployment (version 2.0.1) changed database configuration or file access, and consider rolling back if the issue persists after checking database file state.",
+    "Monitor payment and order error rates after resolving database file access."
+   ],
+   "confidence": "high"
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.933,
+    "median_latency_ms": 0.6,
+    "cpu_ms_per_request": 1.6,
+    "errors_by_service": {
+     "order": 28,
+     "inventory": 0,
+     "payment": 28
+    }
+   },
+   "logs": [
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f9c11eb3",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f9c11eb3",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f9e50949",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f9e50949",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "74e46bc5",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "74e46bc5",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "521b764b",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "521b764b",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "b44ff29d",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "b44ff29d",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "77d8c0ce",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "77d8c0ce",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "e267fed7",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "e267fed7",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "7177c3a9",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "7177c3a9",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "2599aaa8",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "2599aaa8",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "4f8977a6",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "4f8977a6",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "e20ba1ae",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "e20ba1ae",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "3c5c81e4",
+     "version": "2.0.1",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "8dcb43c7",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "8dcb43c7",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f4955482",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f4955482",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "2f6c52a1",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "2f6c52a1",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "1a95a33f",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "1a95a33f",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d735d0ad",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d735d0ad",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "7b522c32",
+     "version": "2.0.1",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "13f959d1",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "13f959d1",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "4304e26a",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "4304e26a",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "0836731d",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "0836731d",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "a9b408c8",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "a9b408c8",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "3dddf31f",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "3dddf31f",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "0e839b00",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "0e839b00",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "bcb75910",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "bcb75910",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "c239b8bc",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "c239b8bc",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f8ca1193",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f8ca1193",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "8fca2993",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "8fca2993",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d8f03f50",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d8f03f50",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f4593f0e",
+     "version": "2.0.1",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f4593f0e",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    }
+   ],
+   "deployments": [
+    {
+     "service": "payment",
+     "version": "2.0.1",
+     "when": "just before this traffic"
+    }
+   ]
+  }
+ },
+ {
+  "test": "database-5",
+  "report": {
+   "category": "database",
+   "summary": "The payment service is failing with database file open errors, causing 93.3% of order requests to fail.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "The payment service (version 2.0.0) is encountering 'OperationalError: unable to open database file' for both card and upi payment methods, which causes downstream failures in the order service.",
+   "evidence": [
+    "Metrics show 30 total requests with an error_rate of 0.933, 28 errors in payment, 28 errors in order, and 0 errors in inventory.",
+    "Payment service logs (version 2.0.0) repeatedly report: 'OperationalError: unable to open database file' (for method=card and method=upi).",
+    "Order service logs (version 1.0.0) report: 'order failed: payment service returned an error' on matching trace_ids.",
+    "Deployments list is empty, median_latency_ms is 0.3, and cpu_ms_per_request is 0.5."
+   ],
+   "impact": "28 out of 30 requests failed (error rate 93.3%), preventing order completion due to payment failures.",
+   "actions": [
+    "Verify the database file path, existence, and file/directory permissions for the payment service.",
+    "Check host/container storage mounts and disk availability where the payment service database file resides.",
+    "Investigate why 2 payment requests succeeded ('payment ok method=card') while 28 failed to open the database file (e.g., intermittent mount issue, worker-specific path/permission difference, or file lock/handle issue)."
+   ],
+   "confidence": "high"
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.933,
+    "median_latency_ms": 0.3,
+    "cpu_ms_per_request": 0.5,
+    "errors_by_service": {
+     "order": 28,
+     "inventory": 0,
+     "payment": 28
+    }
+   },
+   "logs": [
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "7e537ae4",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "7e537ae4",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "bec37ac6",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "bec37ac6",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "091e7e01",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "091e7e01",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "4df77afe",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "4df77afe",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "beb98615",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "beb98615",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "954b1585",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "954b1585",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "66eef7dd",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "66eef7dd",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "7f993f41",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "7f993f41",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "b5beaad7",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "b5beaad7",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "ffe0c280",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "ffe0c280",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "fee1b22e",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "0fc9a772",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "0fc9a772",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "2f14918a",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "2f14918a",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "3da3b83b",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "217f81ea",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "217f81ea",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "b258e7b7",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "b258e7b7",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "b265e587",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "b265e587",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "7c91e42b",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "7c91e42b",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "a8598611",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "a8598611",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f4e8c7f4",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f4e8c7f4",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "9a76d2b1",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "9a76d2b1",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "1d8ead9a",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "1d8ead9a",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "844e6724",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "844e6724",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "33408670",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "33408670",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "63dc72f9",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "63dc72f9",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "9f506ba1",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "9f506ba1",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "b51e3d91",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "b51e3d91",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "63554a30",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "63554a30",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "eb1f8a86",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "eb1f8a86",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d6d54b7a",
+     "version": "2.0.0",
+     "msg": "OperationalError: unable to open database file method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d6d54b7a",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    }
+   ],
+   "deployments": []
+  }
+ },
+ {
+  "test": "cpu-3",
+  "report": {
+   "category": "cpu",
+   "summary": "The payment service experienced elevated CPU time per request (66.1 ms out of 73.3 ms median latency) with 29 slow request warnings, alongside one upstream network timeout error affecting payment and order.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "High CPU consumption per request (66.1 cpu_ms_per_request) in payment driving slow requests (67-97 ms), with one request failing due to an upstream network timeout (TimeoutError: upstream network timeout method=card).",
+   "evidence": [
+    "cpu_ms_per_request is 66.1 ms compared to median_latency_ms of 73.3 ms across 30 requests",
+    "29 WARNING logs in payment (version 2.0.0) reporting slow requests between 67 ms and 97 ms",
+    "1 ERROR log in payment (trace_id 37fec752, version 2.0.0): TimeoutError: upstream network timeout method=card",
+    "errors_by_service shows order: 1, payment: 1, inventory: 0 with error_rate 0.033",
+    "deployments list is empty"
+   ],
+   "impact": "1 of 30 requests failed (error_rate 0.033) impacting payment and order, with median latency at 73.3 ms and 29 slow request warnings in payment.",
+   "actions": [
+    "Profile CPU utilization in payment (version 2.0.0) to identify why requests average 66.1 ms of CPU time",
+    "Investigate the upstream network timeout on card payments (trace_id 37fec752)"
+   ],
+   "confidence": 0.75
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.033,
+    "median_latency_ms": 73.3,
+    "cpu_ms_per_request": 66.1,
+    "errors_by_service": {
+     "order": 1,
+     "inventory": 0,
+     "payment": 1
+    }
+   },
+   "logs": [
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "2fdf40c2",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "2fdf40c2",
+     "version": "2.0.0",
+     "msg": "slow request 95 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "8dde2f82",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "8dde2f82",
+     "version": "2.0.0",
+     "msg": "slow request 72 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "87e1a0b9",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "87e1a0b9",
+     "version": "2.0.0",
+     "msg": "slow request 93 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "7d233805",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "7d233805",
+     "version": "2.0.0",
+     "msg": "slow request 93 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "597f42d8",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "597f42d8",
+     "version": "2.0.0",
+     "msg": "slow request 73 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "f2d4e695",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "f2d4e695",
+     "version": "2.0.0",
+     "msg": "slow request 74 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b66affd3",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "b66affd3",
+     "version": "2.0.0",
+     "msg": "slow request 73 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "d9918d63",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "d9918d63",
+     "version": "2.0.0",
+     "msg": "slow request 74 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "101c8149",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "101c8149",
+     "version": "2.0.0",
+     "msg": "slow request 72 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "f5c70e18",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "f5c70e18",
+     "version": "2.0.0",
+     "msg": "slow request 69 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "6b65137e",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "6b65137e",
+     "version": "2.0.0",
+     "msg": "slow request 74 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "bc734fe0",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "bc734fe0",
+     "version": "2.0.0",
+     "msg": "slow request 94 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "f71b6f28",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "f71b6f28",
+     "version": "2.0.0",
+     "msg": "slow request 70 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "dfb698f9",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "dfb698f9",
+     "version": "2.0.0",
+     "msg": "slow request 72 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "9afff4fa",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "9afff4fa",
+     "version": "2.0.0",
+     "msg": "slow request 73 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "0a82bcdc",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "0a82bcdc",
+     "version": "2.0.0",
+     "msg": "slow request 73 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "da88c82f",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "da88c82f",
+     "version": "2.0.0",
+     "msg": "slow request 75 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "d6d2862f",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "d6d2862f",
+     "version": "2.0.0",
+     "msg": "slow request 94 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "3900d01d",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "3900d01d",
+     "version": "2.0.0",
+     "msg": "slow request 71 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b672bbcf",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "b672bbcf",
+     "version": "2.0.0",
+     "msg": "slow request 73 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "665cbfef",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "665cbfef",
+     "version": "2.0.0",
+     "msg": "slow request 75 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "278cdcdf",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "278cdcdf",
+     "version": "2.0.0",
+     "msg": "slow request 73 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "a4aa7a04",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "a4aa7a04",
+     "version": "2.0.0",
+     "msg": "slow request 76 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "ad57b068",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "ad57b068",
+     "version": "2.0.0",
+     "msg": "slow request 74 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "f9725d4f",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "f9725d4f",
+     "version": "2.0.0",
+     "msg": "slow request 71 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "84f0f5fa",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "84f0f5fa",
+     "version": "2.0.0",
+     "msg": "slow request 74 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "98d5647d",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "98d5647d",
+     "version": "2.0.0",
+     "msg": "slow request 97 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "eba242d6",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "eba242d6",
+     "version": "2.0.0",
+     "msg": "slow request 71 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "00409b0f",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "00409b0f",
+     "version": "2.0.0",
+     "msg": "slow request 67 ms"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "37fec752",
+     "version": "2.0.0",
+     "msg": "TimeoutError: upstream network timeout method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "37fec752",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    }
+   ],
+   "deployments": []
+  }
+ },
+ {
+  "test": "cpu-4",
+  "report": {
+   "category": "cpu",
+   "summary": "The payment service (version 2.0.0) emitted 24 slow request warnings ranging from 21 ms to 80 ms across 30 requests, with zero errors and cpu_ms_per_request at 17.7 ms out of a 22.4 ms median latency.",
+   "affected_services": [
+    "payment"
+   ],
+   "root_cause": "CPU-bound request processing (cpu_ms_per_request is 17.7 ms compared to median_latency_ms of 22.4 ms) is driving request latencies above 20 ms in the payment service, with no deployments or database issues observed in the evidence.",
+   "evidence": [
+    "metrics.requests: 30, metrics.error_rate: 0.0, metrics.errors_by_service: {\"order\": 0, \"inventory\": 0, \"payment\": 0}",
+    "metrics.median_latency_ms: 22.4, metrics.cpu_ms_per_request: 17.7",
+    "deployments: []",
+    "24 WARNING logs in service \"payment\" (version \"2.0.0\") reporting \"slow request\" durations between 21 ms and 80 ms (e.g., trace_id \"930fe034\" at 80 ms, trace_id \"93d96fa8\" at 62 ms)",
+    "5 INFO logs in service \"payment\" (version \"2.0.0\") reporting \"payment ok method=card\""
+   ],
+   "impact": "Elevated latency in the payment service (21 ms to 80 ms slow request warnings, overall median latency 22.4 ms) across 30 requests with no failed requests (0.0 error rate).",
+   "actions": [
+    "Profile CPU utilization in the payment service (version 2.0.0) to identify what is consuming 17.7 ms of CPU per request.",
+    "Inspect traces with the highest latency warnings (such as trace_id 930fe034 at 80 ms and 93d96fa8 at 62 ms) to pinpoint CPU-intensive code paths.",
+    "Check payment service CPU quotas and host CPU contention to rule out CPU throttling."
+   ],
+   "confidence": "medium"
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.0,
+    "median_latency_ms": 22.4,
+    "cpu_ms_per_request": 17.7,
+    "errors_by_service": {
+     "order": 0,
+     "inventory": 0,
+     "payment": 0
+    }
+   },
+   "logs": [
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "93d96fa8",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "93d96fa8",
+     "version": "2.0.0",
+     "msg": "slow request 62 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "1cbd528d",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "1cbd528d",
+     "version": "2.0.0",
+     "msg": "slow request 24 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "25371201",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "0d730230",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "fae087af",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "abe0856d",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "649dd1f7",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "649dd1f7",
+     "version": "2.0.0",
+     "msg": "slow request 21 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "930fe034",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "930fe034",
+     "version": "2.0.0",
+     "msg": "slow request 80 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b798e476",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "b798e476",
+     "version": "2.0.0",
+     "msg": "slow request 21 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "0ffbadc9",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "0ffbadc9",
+     "version": "2.0.0",
+     "msg": "slow request 22 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "888e8570",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "888e8570",
+     "version": "2.0.0",
+     "msg": "slow request 32 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "3ffbf59e",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "3ffbf59e",
+     "version": "2.0.0",
+     "msg": "slow request 23 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "4062dc90",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "4062dc90",
+     "version": "2.0.0",
+     "msg": "slow request 26 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "51193b99",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "51193b99",
+     "version": "2.0.0",
+     "msg": "slow request 21 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "056ad035",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "056ad035",
+     "version": "2.0.0",
+     "msg": "slow request 30 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "ef8d7209",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "ef8d7209",
+     "version": "2.0.0",
+     "msg": "slow request 23 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "afc36795",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "afc36795",
+     "version": "2.0.0",
+     "msg": "slow request 23 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "7b030691",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "7b030691",
+     "version": "2.0.0",
+     "msg": "slow request 21 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "64db6bde",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "64db6bde",
+     "version": "2.0.0",
+     "msg": "slow request 22 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "15ed9552",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "15ed9552",
+     "version": "2.0.0",
+     "msg": "slow request 21 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "792ac13d",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "8330177d",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "6bced6ed",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "6bced6ed",
+     "version": "2.0.0",
+     "msg": "slow request 25 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "1ff76b76",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "1ff76b76",
+     "version": "2.0.0",
+     "msg": "slow request 21 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "00398802",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "00398802",
+     "version": "2.0.0",
+     "msg": "slow request 22 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "989a93bd",
+     "version": "2.0.0",
+     "msg": "payment ok method=upi"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "989a93bd",
+     "version": "2.0.0",
+     "msg": "slow request 23 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "051cee3b",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "051cee3b",
+     "version": "2.0.0",
+     "msg": "slow request 23 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "7bf7ef14",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "7bf7ef14",
+     "version": "2.0.0",
+     "msg": "slow request 30 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "02193589",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "02193589",
+     "version": "2.0.0",
+     "msg": "slow request 27 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b99bd722",
+     "version": "2.0.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "b99bd722",
+     "version": "2.0.0",
+     "msg": "slow request 28 ms"
+    }
+   ],
+   "deployments": []
+  }
+ },
+ {
+  "test": "deployment-1",
+  "report": {
+   "category": "deployment",
+   "summary": "40% of requests (12 of 30) failed because the newly deployed payment service (version 2.1.0) threw errors on UPI payment requests, causing downstream failures in the order service.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "Payment service version 2.1.0 failed when processing method=upi requests, predominantly raising KeyError: 'upi' (11 occurrences) along with 1 upstream network TimeoutError, which caused the order service to fail those orders.",
+   "evidence": [
+    "Metrics show 30 total requests with an error_rate of 0.4, 12 errors in payment, 12 errors in order, and 0 errors in inventory.",
+    "Metrics show normal latency and CPU usage (median_latency_ms: 9.1, cpu_ms_per_request: 3.1).",
+    "Deployment record shows payment version 2.1.0 was deployed just before this traffic.",
+    "Logs show 11 ERROR entries in payment (version 2.1.0) with 'KeyError: 'upi' method=upi' and 1 ERROR entry with 'TimeoutError: upstream network timeout method=upi'.",
+    "Logs show 12 corresponding ERROR entries in order (version 1.0.0) with 'order failed: payment service returned an error' matching the failing trace IDs.",
+    "Logs show 5 INFO entries in payment (version 2.1.0) succeeding with 'payment ok method=card'."
+   ],
+   "impact": "12 out of 30 order requests failed (40% error rate); method=upi payments failed while method=card payments succeeded.",
+   "actions": [
+    "Verify whether payment version 2.1.0 introduced the missing 'upi' key/configuration and roll back or patch payment 2.1.0 if confirmed.",
+    "Investigate the KeyError: 'upi' handling path in payment 2.1.0 for method=upi requests.",
+    "Investigate the upstream network TimeoutError for method=upi (trace_id 7462aaa9)."
+   ],
+   "confidence": "high"
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.4,
+    "median_latency_ms": 9.1,
+    "cpu_ms_per_request": 3.1,
+    "errors_by_service": {
+     "order": 12,
+     "inventory": 0,
+     "payment": 12
+    }
+   },
+   "logs": [
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "7462aaa9",
+     "version": "2.1.0",
+     "msg": "TimeoutError: upstream network timeout method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "7462aaa9",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "12f1c9b6",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "12f1c9b6",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "9608a3ca",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "2bac09dd",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "2bac09dd",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "6d328b95",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "6d328b95",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "be6db9ae",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "be6db9ae",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "d6418670",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "9ff90a12",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b6bf8e93",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "02f6d68f",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "6c7da8ff",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "299c7d23",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "299c7d23",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "12d889c3",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "73a8f4f3",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "3ee44597",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b7f8a24b",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b463870d",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "31c19584",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b2d6c470",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "afa8849e",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "afa8849e",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "3d4f6e96",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "c0a7f428",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "c0a7f428",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "0b48ba65",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "a5fa4788",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "067bd9a0",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "067bd9a0",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b41fb2b9",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "d228a2ed",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "725e6a26",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "725e6a26",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "cb4b2dde",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "cb4b2dde",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "31d13e01",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "31d13e01",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    }
+   ],
+   "deployments": [
+    {
+     "service": "payment",
+     "version": "2.1.0",
+     "when": "just before this traffic"
+    }
+   ]
+  }
+ },
+ {
+  "test": "deployment-2",
+  "report": {
+   "category": "deployment",
+   "summary": "Payment service version 2.1.0 failed on 4 of 30 requests (all with method=upi), causing downstream order failures while card payments succeeded.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "Payment service v2.1.0 (deployed just before this traffic) raised KeyError: 'upi' on 3 requests with method=upi and TimeoutError: upstream network timeout on 1 request with method=upi; missing pre-deployment baseline logs prevent confirming whether the timeout or KeyError existed prior to v2.1.0.",
+   "evidence": [
+    "metrics: 30 total requests, error_rate 0.133, median_latency_ms 3.7, cpu_ms_per_request 2.6",
+    "metrics.errors_by_service: payment=4, order=4, inventory=0",
+    "deployments: payment version 2.1.0 deployed just before this traffic",
+    "logs: 3 ERROR entries in payment v2.1.0 with 'KeyError: \\'upi\\' method=upi' (trace_ids 82bf56b3, 778a56fa, 6095d15e)",
+    "logs: 1 ERROR entry in payment v2.1.0 with 'TimeoutError: upstream network timeout method=upi' (trace_id 1745deb3)",
+    "logs: 4 matching ERROR entries in order v1.0.0 with 'order failed: payment service returned an error'",
+    "logs: 5 INFO entries in payment v2.1.0 with 'payment ok method=card'"
+   ],
+   "impact": "13.3% error rate (4 failed orders out of 30 requests), affecting upi payment requests while card requests succeeded.",
+   "actions": [
+    "Inspect payment v2.1.0 code changes for handling method=upi to fix KeyError: 'upi' or consider rolling back payment v2.1.0.",
+    "Investigate the upstream network timeout observed for method=upi (trace_id 1745deb3)."
+   ],
+   "confidence": 0.75
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.133,
+    "median_latency_ms": 3.7,
+    "cpu_ms_per_request": 2.6,
+    "errors_by_service": {
+     "order": 4,
+     "inventory": 0,
+     "payment": 4
+    }
+   },
+   "logs": [
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "983c68d5",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "983c68d5",
+     "version": "2.1.0",
+     "msg": "slow request 45 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "5be5280b",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "f2318f3f",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "6a9eab74",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "14444610",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "d586073f",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b92ae5d9",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "8cf0fcfe",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "fa1c480f",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "71bc75e3",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "a1cd49b3",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "debb00be",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "7b3f2441",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "82bf56b3",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "82bf56b3",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "cd2d92d1",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "0498d5d6",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "46e72400",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "778a56fa",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "778a56fa",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "90b396a3",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "6095d15e",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "6095d15e",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "99e71c89",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "d6dafb3c",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "1745deb3",
+     "version": "2.1.0",
+     "msg": "TimeoutError: upstream network timeout method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "1745deb3",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "065bbcd3",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "4d1bf828",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "e3b953bf",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "14b6ae79",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "532b75b8",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "23e382ce",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "7c0fd9e4",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    }
+   ],
+   "deployments": [
+    {
+     "service": "payment",
+     "version": "2.1.0",
+     "when": "just before this traffic"
+    }
+   ]
+  }
+ },
+ {
+  "test": "deployment-3",
+  "report": {
+   "category": "deployment",
+   "summary": "Payment service version 2.1.0, deployed just before the observed traffic, fails with KeyError: 'upi' for UPI payment requests, causing upstream order service failures.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "The recently deployed payment service version 2.1.0 raises KeyError: 'upi' when processing requests with method=upi (along with one upstream network timeout for method=upi), while method=card requests succeed.",
+   "evidence": [
+    "Deployment record shows payment version 2.1.0 was deployed just before this traffic.",
+    "Metrics show 30 requests with a 0.7 error_rate, 21 errors in payment, 21 errors in order, and 0 errors in inventory.",
+    "Median latency is 1.0 ms and cpu_ms_per_request is 1.0, indicating no CPU saturation or widespread latency spike.",
+    "Payment logs (version 2.1.0) contain repeated ERROR entries for 'KeyError: \\'upi\\' method=upi' and one 'TimeoutError: upstream network timeout method=upi', while 'method=card' logs show 'payment ok method=card'.",
+    "Order logs (version 1.0.0) report 'order failed: payment service returned an error' matching the failing payment trace IDs."
+   ],
+   "impact": "70% of requests (21 of 30) failed across payment and order services, specifically impacting orders using method=upi.",
+   "actions": [
+    "Roll back payment service from version 2.1.0 to the previous stable version or deploy a fix that supports the 'upi' payment method key.",
+    "Investigate the single upstream network timeout observed for method=upi (trace_id 48091f5b)."
+   ],
+   "confidence": "high"
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.7,
+    "median_latency_ms": 1.0,
+    "cpu_ms_per_request": 1.0,
+    "errors_by_service": {
+     "order": 21,
+     "inventory": 0,
+     "payment": 21
+    }
+   },
+   "logs": [
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "64603e50",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "64603e50",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "72ac5003",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "72ac5003",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "3432de05",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "3432de05",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "981f2a5f",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "981f2a5f",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "68571c12",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "68571c12",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "7da1f85d",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "7da1f85d",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "feb56493",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "feb56493",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "3661e10b",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "3661e10b",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "53990c75",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "WARNING",
+     "service": "payment",
+     "trace_id": "53990c75",
+     "version": "2.1.0",
+     "msg": "slow request 42 ms"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "994cb3b7",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "50eab9b8",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "50eab9b8",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "c05bfc51",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "c05bfc51",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "af218e19",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "c3f191e4",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d09b6936",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d09b6936",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f83bf33a",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f83bf33a",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "71cf1c10",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "71cf1c10",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "b88738c2",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "92923f94",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "48091f5b",
+     "version": "2.1.0",
+     "msg": "TimeoutError: upstream network timeout method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "48091f5b",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "cee469ff",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "cee469ff",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "89d20fbe",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "89d20fbe",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "f2d7f7c1",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "f2d7f7c1",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "a75e4fe5",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "a75e4fe5",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "ddea4ca8",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "c4c16dfc",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "cdd7b682",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "cdd7b682",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "56c1402d",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "56c1402d",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "10602b75",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "10602b75",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "eb5d450f",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    }
+   ],
+   "deployments": [
+    {
+     "service": "payment",
+     "version": "2.1.0",
+     "when": "just before this traffic"
+    }
+   ]
+  }
+ },
+ {
+  "test": "deployment-5",
+  "report": {
+   "category": "deployment",
+   "summary": "Payment service version 2.1.0 failed on upi payment requests, primarily due to KeyError: 'upi', causing corresponding order failures.",
+   "affected_services": [
+    "payment",
+    "order"
+   ],
+   "root_cause": "Payment service version 2.1.0 (deployed just before this traffic) raised KeyError: 'upi' on 6 requests with method=upi and TimeoutError: upstream network timeout on 1 request with method=upi, while method=card requests succeeded.",
+   "evidence": [
+    "Deployment record shows payment version 2.1.0 was deployed just before this traffic.",
+    "Metrics show 30 requests with 0.233 error_rate, 7 errors in payment, 7 errors in order, and 0 errors in inventory.",
+    "Six payment ERROR logs on version 2.1.0 report \"KeyError: 'upi' method=upi\" (trace_ids d38cc7c6, d5978a37, 9fe4039a, 3ef5182f, 601db553, ccc971e0).",
+    "One payment ERROR log on version 2.1.0 reports \"TimeoutError: upstream network timeout method=upi\" (trace_id 5c416647).",
+    "Seven matching order ERROR logs on version 1.0.0 report \"order failed: payment service returned an error\".",
+    "Five payment INFO logs on version 2.1.0 report \"payment ok method=card\"."
+   ],
+   "impact": "7 out of 30 requests failed (23.3% error rate), resulting in 7 failed orders in the order service.",
+   "actions": [
+    "Roll back payment service from version 2.1.0 to the previous version or deploy a fix for handling method=upi.",
+    "Investigate the KeyError: 'upi' in payment version 2.1.0 and the upstream network timeout for method=upi (trace_id 5c416647)."
+   ],
+   "confidence": 0.9
+  },
+  "evidence": {
+   "metrics": {
+    "requests": 30,
+    "error_rate": 0.233,
+    "median_latency_ms": 3.6,
+    "cpu_ms_per_request": 3.1,
+    "errors_by_service": {
+     "order": 7,
+     "inventory": 0,
+     "payment": 7
+    }
+   },
+   "logs": [
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "dd7d9962",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "19a26698",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "cd5fb46d",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "d7948b9c",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "fba0dc8c",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "436a5726",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d38cc7c6",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d38cc7c6",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "612e5d30",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "5790618f",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "a1dfa50a",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "afb79bb5",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "d5978a37",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "d5978a37",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "35371c05",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "177639f6",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "9fe4039a",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "9fe4039a",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "2a6c9e78",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "f99c7872",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "c42ae4bd",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "3ef5182f",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "3ef5182f",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "79d634ed",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "4c630f01",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "367ea30e",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "bf0c7868",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "02053a04",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "deec47d2",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "601db553",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "601db553",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "63225e87",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "ccc971e0",
+     "version": "2.1.0",
+     "msg": "KeyError: 'upi' method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "ccc971e0",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "ERROR",
+     "service": "payment",
+     "trace_id": "5c416647",
+     "version": "2.1.0",
+     "msg": "TimeoutError: upstream network timeout method=upi"
+    },
+    {
+     "level": "ERROR",
+     "service": "order",
+     "trace_id": "5c416647",
+     "version": "1.0.0",
+     "msg": "order failed: payment service returned an error"
+    },
+    {
+     "level": "INFO",
+     "service": "payment",
+     "trace_id": "11f7acdc",
+     "version": "2.1.0",
+     "msg": "payment ok method=card"
+    }
+   ],
+   "deployments": [
+    {
+     "service": "payment",
+     "version": "2.1.0",
+     "when": "just before this traffic"
+    }
+   ]
+  }
+ }
+]
